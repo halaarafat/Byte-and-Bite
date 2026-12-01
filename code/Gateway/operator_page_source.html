@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Byte &amp; Bite · Operator</title>
+<style>
+:root{--p:#ec407a;--pd:#c2185b;--tint:#fce4ee;--bg:#f6f3f5;--card:#fff;--line:#ece3e8;--t:#2b1a24;--m:#8a7280;
+--placed:#7e57c2;--cook:#fb8c00;--ready:#43a047;--deliv:#1e88e5;--done:#9e9e9e;--bad:#e53935;--warn:#f9a825}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;display:flex;align-items:center;gap:8px}
+header h1 i{width:28px;height:28px;border-radius:8px;background:var(--p);display:inline-grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.st{display:flex;gap:14px;margin-left:auto;align-items:center}
+.pill{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:20px;padding:4px 12px;font-weight:600;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ready);box-shadow:0 0 0 3px #43a04733}
+.dot.off{background:var(--bad);box-shadow:0 0 0 3px #e5393533}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;min-width:70px;text-align:right}
+.mock{background:#fff3e0;color:#e65100;font-size:12px;font-weight:700;padding:3px 10px;border-radius:6px}
+main{padding:16px 20px 30px;display:grid;gap:14px;grid-template-columns:repeat(12,1fr);max-width:1500px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-size:14px;color:var(--m);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600}
+.kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.kpi small{color:var(--m);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.kpi b{display:block;font-size:30px;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi em{font-style:normal;font-size:12px;color:var(--m)}
+.kpi em.up{color:var(--ready)} .kpi em.dn{color:var(--bad)}
+.kpi.hl{background:var(--p);border-color:var(--p);color:#fff} .kpi.hl small,.kpi.hl em{color:#ffe1ec}
+.s8{grid-column:span 8}.s4{grid-column:span 4}.s12{grid-column:span 12}.s6{grid-column:span 6}
+svg text{font:11px system-ui,sans-serif;fill:var(--m)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--m);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.col{background:var(--bg);border-radius:10px;padding:8px;min-height:150px}
+.col h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:2px 4px 8px;display:flex;gap:6px;align-items:center}
+.col h3 b{margin-left:auto;background:#fff;border-radius:10px;padding:0 8px;font-size:12px}
+.oc{background:#fff;border-radius:9px;padding:8px 10px;margin-bottom:7px;border-left:4px solid var(--c);position:relative}
+.oc .top{display:flex;align-items:center;gap:6px;font-weight:800}
+.oc .tb{background:var(--tint);color:var(--pd);border-radius:6px;padding:0 6px;font-size:12px}
+.oc .age{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--m);font-weight:600}
+.oc .age.late{color:var(--bad)}
+.oc .it{color:var(--m);font-size:12px;margin-top:2px}
+.oc .x{position:absolute;right:6px;bottom:5px;border:0;background:none;color:var(--m);font-size:11px;cursor:pointer;text-decoration:underline}
+.robot{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center}
+.bot{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:46px;background:var(--tint);position:relative}
+.bot:after{content:'';position:absolute;inset:-5px;border-radius:50%;border:4px solid var(--rc,var(--ready));border-top-color:transparent;animation:sp 2s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bot.idle:after{animation:none;border-top-color:var(--rc)}
+.rs{font-size:22px;font-weight:800;color:var(--rc)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin-top:6px}.kv span{color:var(--m)}
+.bat{height:8px;background:var(--bg);border-radius:5px;overflow:hidden;width:120px;display:inline-block;vertical-align:middle;margin-right:6px}.bat i{display:block;height:100%;background:var(--ready)}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+button.b{border:0;border-radius:10px;padding:10px 6px;font:inherit;font-weight:700;cursor:pointer;background:var(--tint);color:var(--pd)}
+button.b:hover{filter:brightness(.96)}
+button.b.red{background:var(--bad);color:#fff}button.b.grn{background:var(--ready);color:#fff}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mi{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;user-select:none}
+.mi img{width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none;background:var(--tint)}.mi b{font-size:13px}.mi b{flex:1}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--ready);position:relative;flex:none}
+.sw:after{content:'';position:absolute;top:2px;left:16px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.mi.out{background:#fafafa;color:var(--m)}.mi.out .sw{background:#ccc}.mi.out .sw:after{left:2px}
+.log{max-height:330px;overflow:auto;border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:70px 24px 1fr;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:center}
+.ev time{font-variant-numeric:tabular-nums;color:var(--m);font-size:12px}
+.ev i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:var(--c)}
+.ev.new{animation:fl 1.2s}@keyframes fl{from{background:var(--tint)}}
+.tools{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.tools input{flex:1;min-width:140px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit}
+.chip{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--m)}
+.chip.on{background:var(--t);color:#fff;border-color:var(--t)}
+.prob{display:flex;gap:10px}.prob div{flex:1;background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.prob b{display:block;font-size:22px}.prob small{color:var(--m);font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--t);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:1100px){.s8,.s4,.s6{grid-column:span 12}.kpis{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1><i>🍽</i> Byte &amp; Bite · Operator</h1>
+  <span class="mock" id="upd" style="background:none">connecting…</span>
+  <div class="st">
+    <span class="pill"><span class="dot" id="dg"></span>Gateway</span>
+    <span class="pill"><span class="dot" id="dk"></span>Kitchen</span>
+    <span class="pill"><span class="dot" id="dr"></span>Robot</span>
+    <span id="clock">--:--</span>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card s8">
+    <h2>Orders over time <span>per 10 min · last 2 h · grey = still open</span></h2>
+    <svg id="chOrders" viewBox="0 0 760 210" width="100%"></svg>
+    <div class="legend"><span><i style="background:var(--ready)"></i>delivered on time</span><span><i style="background:var(--warn)"></i>late</span><span><i style="background:var(--bad)"></i>problem reported</span></div>
+  </section>
+
+  <section class="card s4">
+    <h2>Top items <span>today</span></h2>
+    <svg id="chItems" viewBox="0 0 340 210" width="100%"></svg>
+  </section>
+
+  <section class="card s8">
+    <h2>Where the time goes <span>last 12 delivered orders · target <b id="tgt"></b></span></h2>
+    <svg id="chTime" viewBox="0 0 760 306" width="100%"></svg>
+    <div class="legend"><span><i style="background:var(--placed)"></i>waiting for kitchen</span><span><i style="background:var(--cook)"></i>cooking</span><span><i style="background:var(--ready)"></i>waiting for robot</span><span><i style="background:var(--deliv)"></i>delivering</span></div>
+  </section>
+
+  <section class="card s4">
+    <h2>Robot <span id="rLink"></span></h2>
+    <div class="robot">
+      <div class="bot" id="bot">🤖</div>
+      <div>
+        <div class="rs" id="rState">IDLE</div>
+        <div class="kv">
+          <span>Order</span><b id="rOrder">–</b>
+          <span>Table</span><b id="rTable">–</b>
+          <span>Tray</span><b id="rTray">–</b>
+          <span>Battery</span><b><span class="bat"><i id="rBat"></i></span><span id="rBatT"></span></b>
+          <span>Trips today</span><b id="rTrips">0</b>
+        </div>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="b" onclick="robotCmd('HOLD')">Hold</button>
+      <button class="b" onclick="robotCmd('RETURN')">Return</button>
+      <button class="b grn" onclick="robotCmd('RESUME')">Resume</button>
+      <button class="b red" onclick="robotCmd('STOP')">STOP</button>
+    </div>
+    <h2 style="margin-top:16px">Problems reported <span>today</span></h2>
+    <div class="prob" id="probs"></div>
+  </section>
+
+  <section class="card s12">
+    <h2>Live orders <span id="liveN"></span></h2>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="card s6">
+    <h2>Event log <span><button class="chip" onclick="exportCsv()">⬇ Export CSV</button></span></h2>
+    <div class="tools">
+      <input id="q" placeholder="Search: order #, table, item…" oninput="drawLog()">
+      <button class="chip on" data-f="all">All</button><button class="chip" data-f="order">Orders</button><button class="chip" data-f="robot">Robot</button><button class="chip" data-f="problem">Problems</button><button class="chip" data-f="system">System</button>
+    </div>
+    <div class="log" id="log"></div>
+  </section>
+
+  <section class="card s6">
+    <h2>Menu <span>tap to mark sold out — phones update instantly</span></h2>
+    <div class="menu" id="menu"></div>
+    <h2 style="margin-top:18px">Kitchen <span><button class="chip" onclick="resetStats(this)">Reset stats</button></span></h2>
+    <div class="kv" id="kInfo"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== live data from the gateway =====================
+var TARGET=12, MENU=[], LOG=[], OPEN=[], EVENTS=[], lastSeq=0, logVer=-1, R={}, K={}, online=false, filt='all', fails=0;
+var ST_COL={PLACED:'var(--placed)',PREPARING:'var(--cook)',READY:'var(--ready)',ASSIGNED:'var(--ready)',DELIVERING:'var(--deliv)',ARRIVED:'var(--deliv)',PROBLEM:'var(--bad)'};
+var EV_IC={o:['+','var(--placed)'],r:['🤖','var(--deliv)'],p:['!','var(--bad)'],s:['⚙','#607d8b']};
+var EV_TYPE={o:'order',r:'robot',p:'problem',s:'system'};
+var PROB=['','WRONG','MISSING','NOT_HERE'];
+var MIN=60000;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function hhmm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function hms(t){var d=new Date(t);return hhmm(t)+':'+('0'+d.getSeconds()).slice(-2)}
+function fmtM(m){return isFinite(m)?(m<1?Math.round(m*60)+' s':m.toFixed(1)+' min'):'–'}
+function avg(a){return a.length?a.reduce(function(s,x){return s+x},0)/a.length:NaN}
+function get(u,cb,fail){var x=new XMLHttpRequest();x.open('GET',u);x.timeout=5000;
+ x.onload=function(){var r;try{r=JSON.parse(x.responseText)}catch(e){fail&&fail();return}cb(r)};x.onerror=x.ontimeout=function(){fail&&fail()};x.send()}
+function qtyTxt(q){var a=[];for(var i=0;i<q.length&&i<MENU.length;i++){var n=+q[i];if(n)a.push(n+'× '+MENU[i].n)}return a.join(', ')}
+function isToday(t){if(!t)return true;var a=new Date(t),b=new Date();return a.toDateString()===b.toDateString()}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},1800)}
+try{EVENTS=JSON.parse(localStorage.getItem('opEvents')||'[]')}catch(e){EVENTS=[]}
+
+// gateway log record -> order object
+function fromLog(a){return {id:a[1],table:a[2],prob:PROB[a[3]]||'',w:a[4],c:a[5],r:a[6],d:a[7],q:a[8],tPlaced:a[0]?a[0]*1000:0,done:1}}
+function today(){return LOG.filter(function(o){return isToday(o.tPlaced)})}
+
+function poll(){
+  get('/api/op?since='+lastSeq+'&now='+Math.floor(Date.now()/1000),function(r){
+    fails=0;online=true;TARGET=r.tgt||12;MENU=r.menu.map(function(m){return {n:m[0],e:m[1],out:m[2]}});
+    R=r.r;K=r.k;
+    var now=Date.now();
+    OPEN=r.open.map(function(a){return {id:a[0],table:a[1],st:a[2],q:a[3],tPlaced:now-a[4],tStart:a[5]>=0?now-a[5]:0,tReady:a[6]>=0?now-a[6]:0,prob:PROB[a[7]]||''}});
+    r.ev.forEach(function(e){if(e[0]<=lastSeq)return;EVENTS.push({seq:e[0],t:now-e[1],type:e[2],txt:e[3]})});
+    if(r.ev.length)lastSeq=r.ev[r.ev.length-1][0];
+    if(EVENTS.length>400)EVENTS=EVENTS.slice(-400);
+    try{localStorage.setItem('opEvents',JSON.stringify(EVENTS))}catch(e){}
+    if(r.lv!==logVer){logVer=r.lv;get('/api/op/log',function(l){LOG=l.log.map(fromLog);lastFull=0;drawAll()})}
+    drawAll();
+  },function(){if(++fails>=2){online=false;drawStatus()}});
+}
+
+// ===================== drawing =====================
+function drawStatus(){
+  function dot(id,on){$(id).className='dot'+(on?'':' off')}
+  dot('dg',online);dot('dk',online&&K.on);dot('dr',online&&(R.on||R.fake));
+  $('upd').textContent=online?'live':'gateway not reachable';
+  $('upd').style.color=online?'var(--ready)':'var(--bad)';
+}
+function drawKpis(){
+  var d=today(), open=OPEN.length;
+  var prep=avg(d.map(function(o){return o.c/60})), del=avg(d.map(function(o){return (o.r+o.d)/60})), tot=avg(d.map(function(o){return (o.w+o.c+o.r+o.d)/60}));
+  var onT=d.length?Math.round(100*d.filter(function(o){return (o.w+o.c+o.r+o.d)/60<=TARGET}).length/d.length):NaN;
+  var pr=d.filter(function(o){return o.prob}).length+OPEN.filter(function(o){return o.prob}).length;
+  var K2=[['Orders today',d.length+open,open+' open now','',1],['Avg prep time',fmtM(prep),'kitchen start → ready',''],
+    ['Avg delivery',fmtM(del),'ready → customer',''],['Avg total',fmtM(tot),'order → delivered',isFinite(tot)?(tot<=TARGET?'up':'dn'):''],
+    ['On time',isFinite(onT)?onT+'%':'–','within '+TARGET+' min',isFinite(onT)?(onT>=85?'up':'dn'):''],['Problems',pr,d.length?Math.round(100*pr/d.length)+'% of deliveries':'',pr?'dn':'up']];
+  $('kpis').innerHTML=K2.map(function(k){return '<div class="kpi'+(k[4]?' hl':'')+'"><small>'+k[0]+'</small><b>'+k[1]+'</b><em class="'+k[3]+'">'+k[2]+'</em></div>'}).join('');
+}
+function drawOrdersChart(){
+  var W=760,H=210,L=34,B=26,T=10,n=12,slot=10*MIN,end=Math.ceil(Date.now()/slot)*slot,start=end-n*slot,bins=[],i;
+  for(i=0;i<n;i++)bins.push({ok:0,late:0,bad:0,open:0});
+  LOG.forEach(function(o){if(!o.tPlaced)return;i=Math.floor((o.tPlaced-start)/slot);if(i<0||i>=n)return;
+    if(o.prob)bins[i].bad++;else if((o.w+o.c+o.r+o.d)/60>TARGET)bins[i].late++;else bins[i].ok++});
+  OPEN.forEach(function(o){i=Math.floor((o.tPlaced-start)/slot);if(i>=0&&i<n)bins[i].open++});
+  var mx=Math.max(4,Math.max.apply(null,bins.map(function(b){return b.ok+b.late+b.bad+b.open}))),h=H-B-T,bw=(W-L-10)/n,s='',st=Math.ceil(mx/4);
+  for(var g=0;g<=mx;g+=st){var y=T+h-h*g/mx;s+='<line x1="'+L+'" x2="'+(W-4)+'" y1="'+y+'" y2="'+y+'" stroke="#eee"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+g+'</text>'}
+  bins.forEach(function(b,i){var x=L+i*bw+bw*.18,w=bw*.64,y=T+h;
+    [['ok','var(--ready)'],['late','var(--warn)'],['bad','var(--bad)'],['open','#d7cbd2']].forEach(function(p){var v=b[p[0]];if(!v)return;var hh=h*v/mx;y-=hh;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+Math.max(1,hh-1)+'" rx="3" fill="'+p[1]+'"><title>'+v+' '+p[0]+'</title></rect>'});
+    if(i%2===0)s+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+hhmm(start+i*slot)+'</text>'});
+  $('chOrders').innerHTML=s;
+}
+function drawItems(){
+  var c=MENU.map(function(){return 0});
+  today().concat(OPEN).forEach(function(o){for(var i=0;i<o.q.length&&i<c.length;i++)c[i]+=+o.q[i]});
+  var a=MENU.map(function(m,i){return {n:m.n,v:c[i]}}).sort(function(x,y){return y.v-x.v}).slice(0,6),mx=Math.max(1,a.length?a[0].v:1),s='';
+  a.forEach(function(it,i){var y=8+i*33,w=(340-160)*it.v/mx;
+    s+='<text x="0" y="'+(y+17)+'" style="font-size:12px;fill:#2b1a24;font-weight:600">'+esc(it.n.length>15?it.n.slice(0,14)+'…':it.n)+'</text>'+
+     '<rect x="116" y="'+(y+3)+'" width="'+(340-160)+'" height="20" rx="5" fill="#f6eef2"/>'+
+     '<rect x="116" y="'+(y+3)+'" width="'+Math.max(4,w)+'" height="20" rx="5" fill="'+(i===0&&it.v?'var(--p)':'#f4a3c1')+'"/>'+
+     '<text x="'+(122+Math.max(4,w))+'" y="'+(y+18)+'" style="font-size:12px;font-weight:700;fill:#2b1a24">'+it.v+'</text>'});
+  $('chItems').innerHTML=s;
+}
+function drawTime(){
+  var d=LOG.slice(-12),W=760,L=56,R2=20,rowH=21,T=24;
+  if(!d.length){$('chTime').innerHTML='<text x="380" y="80" text-anchor="middle" style="font-size:14px">No delivered orders yet</text>';return}
+  var mx=Math.max(TARGET+2,Math.ceil(Math.max.apply(null,d.map(function(o){return (o.w+o.c+o.r+o.d)/60})))+1),sc=(W-L-R2)/mx,s='',step=mx>30?5:2;
+  for(var g=0;g<=mx;g+=step){var x=L+g*sc;s+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+d.length*rowH)+'" stroke="#f0eaee"/><text x="'+x+'" y="'+(T+d.length*rowH+16)+'" text-anchor="middle">'+g+'</text>'}
+  s+='<text x="'+(W-R2)+'" y="'+(T+d.length*rowH+30)+'" text-anchor="end">minutes</text>';
+  d.forEach(function(o,i){var y=T+i*rowH,x=L;
+    var parts=[[o.w,'var(--placed)','waiting'],[o.c,'var(--cook)','cooking'],[o.r,'var(--ready)','waiting for robot'],[o.d,'var(--deliv)','delivering']];
+    s+='<text x="0" y="'+(y+14)+'" style="font-weight:700;fill:#2b1a24">#'+o.id+'</text><text x="30" y="'+(y+14)+'">T'+o.table+'</text>';
+    parts.forEach(function(p){var w=p[0]/60*sc;if(w>0)s+='<rect x="'+x+'" y="'+(y+3)+'" width="'+Math.max(1,w-1)+'" height="'+(rowH-7)+'" rx="3" fill="'+p[1]+'"><title>#'+o.id+' '+p[2]+': '+fmtM(p[0]/60)+'</title></rect>';x+=w});
+    if(o.prob)s+='<text x="'+(x+6)+'" y="'+(y+14)+'" style="fill:var(--bad);font-weight:800">! '+o.prob.replace('_',' ').toLowerCase()+'</text>'});
+  var tx=L+TARGET*sc;s+='<line x1="'+tx+'" x2="'+tx+'" y1="'+(T-4)+'" y2="'+(T+d.length*rowH)+'" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 4"/><text x="'+tx+'" y="'+(T-10)+'" text-anchor="middle" style="fill:var(--bad);font-weight:700">target '+TARGET+' min</text>';
+  $('chTime').setAttribute('viewBox','0 0 760 '+(T+d.length*rowH+36));$('chTime').innerHTML=s;$('tgt').textContent=TARGET+' min';
+}
+function drawBoard(){
+  var cols=[['New',['PLACED'],'var(--placed)'],['Cooking',['PREPARING'],'var(--cook)'],['Ready',['READY','ASSIGNED'],'var(--ready)'],['On the way',['DELIVERING','ARRIVED','PROBLEM'],'var(--deliv)']];
+  $('board').innerHTML=cols.map(function(c){
+    var list=OPEN.filter(function(o){return c[1].indexOf(o.st)>=0});
+    return '<div class="col"><h3 style="color:'+c[2]+'">● '+c[0]+'<b>'+list.length+'</b></h3>'+list.map(function(o){
+      var age=(Date.now()-o.tPlaced)/MIN,late=age>TARGET*.75,col=ST_COL[o.st]||'#999';
+      var tag=o.st==='PROBLEM'?' <span class="tb" style="background:#fde3e3;color:var(--bad)">'+(o.prob||'problem').replace('_',' ').toLowerCase()+'</span>':o.st==='ARRIVED'?' <span class="tb">at table</span>':o.st==='ASSIGNED'?' <span class="tb">robot coming</span>':'';
+      return '<div class="oc" style="--c:'+col+'"><div class="top">#'+o.id+' <span class="tb">T'+o.table+'</span>'+tag+'<span class="age'+(late?' late':'')+'">'+Math.floor(age)+':'+('0'+Math.floor(age%1*60)).slice(-2)+'</span></div><div class="it">'+esc(qtyTxt(o.q))+'</div><button class="x" onclick="clearOrder('+o.id+',this)">clear</button></div>'
+    }).join('')+(list.length?'':'<div style="color:var(--m);font-size:12px;text-align:center;padding:20px 0">—</div>')+'</div>'}).join('');
+  $('liveN').textContent=OPEN.length+' open';
+}
+var RC={IDLE:'var(--ready)',COMING:'var(--placed)',AT_KITCHEN:'var(--cook)',LEAVING:'var(--deliv)',MOVING:'var(--deliv)',WAITING:'var(--warn)',OBSTACLE:'var(--warn)',AT_TABLE:'var(--p)',RETURNING:'var(--placed)',NONE:'var(--m)'};
+function drawRobot(){
+  var st=R.st||'NONE',on=R.on||R.fake,c=on?(RC[st]||'var(--m)'):'var(--bad)';
+  var b=$('bot');b.style.setProperty('--rc',c);b.className='bot'+(!on||st==='IDLE'||st==='NONE'?' idle':'');
+  $('rState').textContent=!on?(st==='NONE'?'NOT CONNECTED':'LINK LOST'):st.replace('_',' ');$('rState').style.color=c;
+  $('rOrder').textContent=R.o?'#'+R.o:'–';$('rTable').textContent=R.t?'T'+R.t:'–';
+  $('rTray').textContent=R.it>0?R.it+' item(s)':R.it===0?'empty':'–';
+  var bat=R.bat;$('rBat').style.width=(bat>=0?bat:0)+'%';$('rBat').style.background=bat<25?'var(--bad)':'var(--ready)';$('rBatT').textContent=bat>=0?bat+'%':'–';
+  $('rTrips').textContent=today().length;
+  $('rLink').textContent=R.fake?'fake robot (test page)':on?'last message '+(R.age/1000).toFixed(1)+' s ago':'no heartbeat';
+  var p={WRONG:0,MISSING:0,NOT_HERE:0};today().concat(OPEN).forEach(function(o){if(o.prob)p[o.prob]++});
+  $('probs').innerHTML='<div><b>'+p.WRONG+'</b><small>wrong order</small></div><div><b>'+p.MISSING+'</b><small>item missing</small></div><div><b>'+p.NOT_HERE+'</b><small>robot not at table</small></div>';
+}
+function drawMenu(){
+  $('menu').innerHTML=MENU.map(function(m,i){return '<div class="mi'+(m.out?' out':'')+'" onclick="toggleMenu('+i+')"><img src="/img/'+i+'.jpg" alt=""><b>'+esc(m.n)+'</b><span class="sw"></span></div>'}).join('');
+  var slow=Math.max.apply(null,today().map(function(o){return o.c/60}));
+  $('kInfo').innerHTML='<span>Status</span><b style="color:'+(K.on?'var(--ready)':'var(--bad)')+'">'+(K.on?'online':'offline')+'</b><span>Last heartbeat</span><b>'+(K.age>=0?(K.age/1000).toFixed(1)+' s ago':'never')+'</b><span>Open orders</span><b>'+OPEN.length+'</b><span>Slowest prep today</span><b>'+(isFinite(slow)?fmtM(slow):'–')+'</b>';
+}
+function drawLog(){
+  var q=$('q').value.toLowerCase(),shown=0,h='';
+  for(var i=EVENTS.length-1;i>=0&&shown<150;i--){var e=EVENTS[i],tp=EV_TYPE[e.type]||'system',ic=EV_IC[e.type]||EV_IC.s;
+    if(filt!=='all'&&tp!==filt)continue;if(q&&e.txt.toLowerCase().indexOf(q)<0)continue;shown++;
+    h+='<div class="ev'+(Date.now()-e.t<4000?' new':'')+'"><time>'+hms(e.t)+'</time><i style="--c:'+ic[1]+'">'+ic[0]+'</i><span>'+esc(e.txt)+'</span></div>'}
+  $('log').innerHTML=h||'<div style="padding:20px;color:var(--m);text-align:center">No events yet</div>';
+}
+document.querySelectorAll('.chip[data-f]').forEach(function(c){c.onclick=function(){document.querySelectorAll('.chip[data-f]').forEach(function(x){x.classList.remove('on')});c.classList.add('on');filt=c.dataset.f;drawLog()}});
+var lastFull=0;
+function drawAll(){drawStatus();drawKpis();drawBoard();drawRobot();drawLog();
+  if(Date.now()-lastFull>4000||!lastFull){lastFull=Date.now();drawOrdersChart();drawItems();drawTime();drawMenu()}}
+
+// ===================== controls =====================
+function robotCmd(c){get('/api/op/cmd?c='+c,function(r){toast(r.ok?'Robot: '+c+' sent':'Not sent');poll()},function(){toast('Gateway not reachable')})}
+function clearOrder(id,b){if(b.textContent!=='sure?'){b.textContent='sure?';b.style.color='var(--bad)';setTimeout(function(){b.textContent='clear';b.style.color=''},3000);return}
+  get('/api/op/clear?id='+id,function(r){toast(r.ok?'Order #'+id+' cleared':'Not found');poll()})}
+function toggleMenu(i){var m=MENU[i];get('/api/op/sold?i='+i+'&out='+(m.out?0:1),function(){m.out=!m.out;lastFull=0;toast(m.n+(m.out?' sold out':' available'));poll()})}
+function resetStats(b){if(b.textContent!=='Tap again to reset'){b.textContent='Tap again to reset';setTimeout(function(){b.textContent='Reset stats'},3000);return}
+  get('/api/op/reset',function(){EVENTS=[];try{localStorage.removeItem('opEvents')}catch(e){}b.textContent='Reset stats';toast('Statistics cleared');logVer=-1;poll()})}
+function exportCsv(){
+  var rows=[['order','table','items','placed','wait_min','cook_min','wait_robot_min','deliver_min','total_min','problem']];
+  LOG.forEach(function(o){rows.push([o.id,o.table,'"'+qtyTxt(o.q)+'"',o.tPlaced?new Date(o.tPlaced).toLocaleString():'',(o.w/60).toFixed(1),(o.c/60).toFixed(1),(o.r/60).toFixed(1),(o.d/60).toFixed(1),((o.w+o.c+o.r+o.d)/60).toFixed(1),o.prob])});
+  OPEN.forEach(function(o){rows.push([o.id,o.table,'"'+qtyTxt(o.q)+'"',new Date(o.tPlaced).toLocaleString(),'','','','','','open: '+o.st])});
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(function(r){return r.join(',')}).join('\n')],{type:'text/csv'}));a.download='restaurant_orders.csv';a.click();toast('CSV downloaded');
+}
+setInterval(function(){$('clock').textContent=hms(Date.now())},1000);
+setInterval(poll,2000);poll();$('clock').textContent=hms(Date.now());
+</script>
+</body>
+</html>

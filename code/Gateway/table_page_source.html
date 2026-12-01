@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Byte &amp; Bite</title>
+<style>
+:root{--p:#ec407a;--pd:#c2185b;--bg:#fff6fa;--s:#fff;--t:#3a1c2c;--m:#966e82;--l:#f6cede;--tn:#fce4ee;--ok:#43a047;--bad:#e53935}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:420px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--p);color:#fff;padding:16px;display:flex;align-items:center;gap:10px}
+header b{font-size:20px}
+#net{margin-left:auto;font-size:13px;background:#fff3;border-radius:12px;padding:3px 10px}
+main{flex:1;padding:14px 14px 130px}
+h2{font-size:18px;margin:4px 0 12px}
+.it{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.em{font-size:34px;width:64px;height:64px;display:grid;place-items:center;background:var(--tn);border-radius:12px;flex:none}
+.ph{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:var(--tn)}
+.cat{font-size:13px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.05em;margin:16px 2px 8px}
+.it div{flex:1}
+.it small{color:var(--m);display:block;font-size:13px;line-height:1.3}
+.it.out{opacity:.45}
+.q{display:flex;align-items:center;gap:8px}
+.q button{width:36px;height:36px;border-radius:50%;border:2px solid var(--p);background:var(--s);color:var(--p);font-size:20px;font-weight:700}
+.q button.add{background:var(--p);color:#fff}
+.q b{min-width:16px;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(transparent,var(--bg) 30%)}
+.bar button,.big{width:100%;max-width:392px;display:block;margin:0 auto;height:54px;border:0;border-radius:14px;background:var(--p);color:#fff;font-size:17px;font-weight:700}
+.big.ok{background:var(--ok)}
+.big.ghost{background:var(--s);color:var(--bad);border:2px solid var(--bad);margin-top:10px}
+.big.flat{background:none;color:var(--m);margin-top:6px}
+button:disabled{opacity:.4}
+.row{padding:10px 0;border-bottom:1px solid var(--l)}
+.card{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:14px;margin-bottom:12px}
+input{width:100%;height:46px;border:1px solid var(--l);border-radius:12px;padding:0 12px;font:inherit;margin-top:6px}
+.center{text-align:center}
+.num{font-size:44px;font-weight:800;color:var(--p)}
+.steps{list-style:none;padding:14px}
+.steps li{display:flex;align-items:center;gap:12px;padding:9px 0;color:var(--m)}
+.steps i{width:22px;height:22px;border-radius:50%;border:2px solid var(--l);flex:none}
+.steps li.done{color:var(--t)} .steps li.done i{background:var(--p);border-color:var(--p)}
+.steps li.now{color:var(--p);font-weight:700} .steps li.now i{border-color:var(--p);animation:pl 1s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 6px var(--tn)}}
+.opt{width:100%;text-align:left;background:var(--s);border:1px solid var(--l);border-radius:14px;padding:14px;font:inherit;font-weight:700;margin-bottom:10px;color:var(--t)}
+.opt.on{border:2px solid var(--bad);color:var(--bad)}
+.hint{color:var(--m);font-size:13px;text-align:center;margin-top:10px}
+.err{color:var(--bad);font-weight:700;text-align:center;margin-top:10px}
+</style></head><body>
+<div class="app"><header><div><b>🍽 Byte &amp; Bite</b><small style="display:block;font-size:13px;opacity:.9">Table <span id="tn">1</span></small></div><span id="net">● Connected</span></header>
+<main id="v"><p class="hint">Loading the menu…</p></main><div class="bar" id="bar"></div></div>
+<script>setTimeout(function(){if(!window.APP_OK){document.getElementById('v').innerHTML='<p class="err">The page did not finish loading.</p><p class="hint"><a href="">Tap here to reload</a></p>'}},7000)</script>
+<script>
+var T=(location.pathname.match(/\/t\/(\d+)/)||[0,1])[1];
+var MENU=[],cart={},note='',order=0,reason='',last='',poll=0,items='',onote='';
+var STEPS=['Order placed','Preparing','Ready','Robot on the way','Arrived'];
+var SI={PLACED:0,PREPARING:1,READY:2,ASSIGNED:2,DELIVERING:3,ARRIVED:4};
+function $(i){return document.getElementById(i)}
+var V=$('v'),BAR=$('bar');$('tn').textContent=T;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function net(ok){$('net').textContent=ok?'● Connected':'● Reconnecting…';$('net').style.background=ok?'#fff3':'#e53935'}
+function get(u,cb,fail,ms){var x=new XMLHttpRequest();x.open('GET',u);x.timeout=ms||4000;
+ x.onload=function(){var r;try{r=JSON.parse(x.responseText)}catch(e){fail&&fail();return}net(1);cb(r)};
+ x.onerror=x.ontimeout=function(){net(0);fail&&fail()};x.send()}
+function save(){try{localStorage.setItem('o'+T,order||'')}catch(e){}}
+function stored(){try{return +localStorage.getItem('o'+T)||0}catch(e){return 0}}
+function count(){var c=0;for(var k in cart)c+=cart[k];return c}
+function cartTxt(){var a=[];for(var k in cart)a.push(cart[k]+'× '+k);return a}
+
+function loadMenu(){get('/api/menu',function(r){MENU=r.items;menu()},function(){
+ V.innerHTML='<p class="err">Can\'t reach the restaurant.</p><p class="hint">Check you are on RestaurantNet Wi-Fi with mobile data off.</p>';
+ BAR.innerHTML='<button onclick="loadMenu()">Try again</button>'})}
+function menu(){
+ var h='<h2>Menu</h2>',cat='';
+ MENU.forEach(function(m,i){var q=cart[m.n]||0;if(m.out&&q){delete cart[m.n];q=0}
+  if(m.c!==cat){cat=m.c;h+='<div class="cat">'+esc(cat)+'</div>'}
+  h+='<div class="it'+(m.out?' out':'')+'"><img class="ph" src="/img/'+m.i+'.jpg" alt="" data-e="'+m.e+'" onerror="noImg(this)"><div><b>'+esc(m.n)+'</b><small>'+(m.out?'Sold out':esc(m.d))+'</small></div>'+
+   (m.out?'':'<div class="q">'+(q?'<button onclick="add('+i+',-1)">−</button><b>'+q+'</b>':'')+'<button class="add" onclick="add('+i+',1)">+</button></div>')+'</div>'});
+ V.innerHTML=h;var c=count();
+ BAR.innerHTML='<button '+(c?'':'disabled')+' onclick="review()">'+(c?'Review order ('+c+')':'Tap + to add items')+'</button>'}
+function noImg(e){var s=document.createElement('span');s.className='em';s.textContent=e.getAttribute('data-e');e.parentNode.replaceChild(s,e)}
+function add(i,d){var n=MENU[i].n;if(d>0&&!cart[n]&&Object.keys(cart).length>=8)return;cart[n]=Math.min(9,Math.max(0,(cart[n]||0)+d));if(!cart[n])delete cart[n];menu()}
+function review(){
+ var h='<h2>Your order</h2><div class="card">';cartTxt().forEach(function(t){h+='<div class="row">'+esc(t)+'</div>'});
+ h+='<label style="display:block;margin-top:12px;font-size:14px;color:var(--m)">Note for the kitchen (optional)<input id="nt" maxlength="23" placeholder="e.g. no onions" value="'+esc(note)+'"></label></div>'+
+  '<button class="big flat" onclick="menu()">← Change items</button><p class="err" id="er"></p>';
+ V.innerHTML=h;BAR.innerHTML='<button id="go" onclick="submit()">Place order</button>'}
+function submit(){
+ note=$('nt').value.replace(/[",\\]/g,' ');var a=[];for(var k in cart)a.push(k+':'+cart[k]);
+ var key=Math.random().toString(36).slice(2,10),u='/api/order?t='+T+'&items='+encodeURIComponent(a.join(','))+'&note='+encodeURIComponent(note)+'&k='+key;
+ $('go').disabled=true;$('go').textContent='Sending…';$('er').textContent='';
+ function tryIt(n){get(u,function(r){
+  if(r.id){order=r.id;save();cart={};note='';last='';startPoll()}
+  else{$('er').textContent=r.err||'Something went wrong';$('go').disabled=false;$('go').textContent='Place order';if(r.menu)get('/api/menu',function(m){MENU=m.items})}
+ },function(){if(n<4){$('go').textContent='Sending… (try '+(n+1)+')';setTimeout(function(){tryIt(n+1)},1000)}
+  else{$('er').textContent='No connection - check you are still on RestaurantNet Wi-Fi';$('go').disabled=false;$('go').textContent='Place order'}},7000)}
+ tryIt(1)}
+
+function startPoll(){clearInterval(poll);tick();poll=setInterval(tick,1500)}
+function stopPoll(){clearInterval(poll);poll=0}
+function tick(){get('/api/status?id='+order+'&t='+T,function(r){
+ if(r.err){order=0;save();stopPoll();loadMenu();return}
+ items=r.items;onote=r.note;if(r.st===last)return;last=r.st;
+ if(r.st=='ARRIVED')arrived();else if(r.st=='DELIVERED'){stopPoll();thanks()}else if(r.st=='PROBLEM')sorry();else status(SI[r.st]||0)})}
+function head(){return '<div class="center card"><div style="color:var(--m)">Order number</div><div class="num">#'+order+'</div><div>'+esc(items)+'</div>'+(onote?'<div style="color:#e65100;font-weight:700;margin-top:4px">'+esc(onote)+'</div>':'')+'</div>'}
+function status(st){
+ var h=head()+'<ul class="steps card">';STEPS.forEach(function(s,i){h+='<li class="'+(i<st?'done':i==st?'now':'')+'"><i></i>'+s+'</li>'});
+ V.innerHTML=h+'</ul><p class="hint">This page updates by itself. Keep it open.</p>';BAR.innerHTML=''}
+function arrived(){reason='';
+ V.innerHTML='<div class="center" style="padding-top:10px"><div style="font-size:64px">🤖</div><h2 style="margin:6px 0 2px">Your order has arrived!</h2><div style="color:var(--m)">Order #'+order+'</div></div>'+
+  '<div class="card" style="margin-top:14px">'+esc(items).split(', ').map(function(t){return'<div class="row">'+t+'</div>'}).join('')+'</div><p class="hint">Take your food from the robot, then confirm.</p><p class="err" id="er"></p>';
+ BAR.innerHTML='<button class="big ok" onclick="confirmIt(\'OK\')">✓ Received</button><button class="big ghost" onclick="wrong()">⚠ Something\'s wrong</button>'}
+function wrong(){
+ var o=[['NOT_HERE','🤖 The robot isn\'t at my table'],['MISSING','🍽 Something is missing'],['WRONG','❌ This isn\'t what I ordered']];
+ V.innerHTML='<h2>What\'s wrong?</h2>'+o.map(function(x){return'<button class="opt'+(reason==x[0]?' on':'')+'" onclick="reason=\''+x[0]+'\';wrong()">'+x[1]+'</button>'}).join('')+'<p class="err" id="er"></p>';
+ BAR.innerHTML='<button '+(reason?'':'disabled')+' style="background:var(--bad)" onclick="confirmIt(reason)">Send to kitchen</button><button class="big flat" onclick="arrived()">Back</button>'}
+function confirmIt(r){var n=0;function go(){n++;get('/api/confirm?id='+order+'&t='+T+'&r='+r,function(x){
+ if(x.ok){if(r=='OK'){stopPoll();thanks()}else{last='PROBLEM';sorry()}}else if($('er'))$('er').textContent=x.msg||'Please try again'},
+ function(){if(n<3)setTimeout(go,1000);else if($('er'))$('er').textContent='No connection - try again'},7000)}go()}
+function sorry(){V.innerHTML='<div class="center" style="padding-top:40px"><div style="font-size:64px">🙏</div><h2>Sorry about that!</h2><p class="hint">The kitchen has been told and is fixing order #'+order+' now. This page updates by itself.</p></div>';BAR.innerHTML=''}
+function thanks(){var o=order;order=0;save();
+ V.innerHTML='<div class="center" style="padding-top:40px"><div style="font-size:64px">😋</div><h2>Enjoy your meal!</h2><p class="hint">Order #'+o+' delivered · Thank you for eating at Byte &amp; Bite</p></div>';
+ BAR.innerHTML='<button onclick="last=\'\';loadMenu()">Order something else</button>'}
+
+window.APP_OK=1;
+order=stored();if(order)startPoll();else loadMenu();
+setTimeout(function(){var d=new Date();get('/api/time?m='+(d.getHours()*60+d.getMinutes())+'&e='+Math.floor(d.getTime()/1000),function(){})},1500);
+</script></body></html>

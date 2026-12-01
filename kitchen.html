@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Byte &amp; Bite Kitchen</title>
+<style>
+  :root{
+    --bg:#fff6fa; --surface:#ffffff; --primary:#ec407a; --primaryDk:#c2185b; --text:#3a1c2c;
+    --sub:#966e82; --line:#f6cede; --tint:#fce4ee; --cook:#ff9800; --ready:#009688; --danger:#e53935; --ok:#43a047;
+    --fresh:#43a047; --aging:#ff9800;
+    --rb:#141a33; --rb2:#222b52; --rc:#4dd0e1; --rtext:#e8ecff; --rsub:#9aa5d6;
+    --page:#f3eef1; --ink:#2b2b2b; --z:1.5;
+  }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --page:#1b1a1b; --ink:#eee; } }
+  :root[data-theme="dark"]{ --page:#1b1a1b; --ink:#eee; }
+  *{box-sizing:border-box}
+  body{margin:0;padding:20px 16px 40px;background:var(--page);color:var(--ink);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column;align-items:center}
+  h1{font-size:20px;margin:0 0 4px;text-align:center}
+  h2{font-size:16px;margin:40px 0 0;text-align:center;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
+  .intro{margin:0 0 12px;max-width:640px;line-height:1.45;font-size:14px;opacity:.85;text-align:center}
+  .zoom{display:flex;gap:8px;margin-bottom:6px}
+  .zoom button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid #c9a9b8;background:transparent;color:var(--ink);cursor:pointer}
+  .zoom button.on{background:#ec407a;border-color:#ec407a;color:#fff}
+  .list{display:flex;flex-direction:column;align-items:center;gap:34px;width:100%;margin-top:22px}
+  .card{display:flex;flex-direction:column;align-items:center}
+  .cap{font-size:13px;line-height:1.45;max-width:480px;margin-top:10px;text-align:center}
+  .cap b{font-size:14px}
+  .crit{display:inline-block;font-size:11px;background:#ec407a22;color:#c2185b;border-radius:6px;padding:1px 6px;margin:2px 2px 0}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .crit{color:#f48fb1} }
+
+  /* screen: exactly 320 x 240 px + black bezel on all sides */
+  .screen{width:320px;height:240px;zoom:var(--z);background:var(--bg);color:var(--text);position:relative;
+    border:8px solid #111;border-radius:6px;box-sizing:content-box;box-shadow:0 0 0 1px #000;
+    font-family:Helvetica,Arial,sans-serif;overflow:hidden}
+
+  .rail{position:absolute;left:0;top:0;bottom:0;width:44px;background:var(--surface);border-right:1px solid var(--line)}
+  .tab{height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:7.5px;color:var(--sub);position:relative}
+  .tab i{font-style:normal;font-size:14px;line-height:16px}
+  .tab.on{color:var(--primary);font-weight:bold}
+  .tab.on::before{content:"";position:absolute;inset:5px 4px;background:var(--tint);border-radius:9px;z-index:0}
+  .tab>*{position:relative;z-index:1}
+  .badge{position:absolute;top:4px;right:4px;background:var(--danger);color:#fff;border-radius:7px;font-size:8px;
+    min-width:13px;height:13px;line-height:13px;text-align:center;font-weight:bold;z-index:2}
+  .top{position:absolute;left:44px;right:0;top:0;height:24px;background:var(--primary);color:#fff;
+    display:flex;align-items:center;padding:0 8px;font-weight:bold;font-size:13px;gap:6px}
+  .top.robot{background:var(--rb);color:var(--rtext);font-size:11px}
+  .clock{margin-left:auto;font-size:10px;opacity:.9}
+  .sdot{width:9px;height:9px;border-radius:50%;background:#7CFC9A;border:2px solid #fff}
+  .sdot.bad{background:var(--danger)}
+  .content{position:absolute;left:44px;right:0;top:24px;bottom:0;padding:5px 6px}
+
+  /* order rows */
+  .row{height:49px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:4px;
+    display:flex;align-items:stretch;overflow:hidden}
+  .row.late{border-color:var(--danger);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{border-color:var(--line)}}
+  .strip{width:5px;margin:5px 0;border-radius:2px;flex:none}
+  .rbody{flex:1;padding:4px 6px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+  .l1{display:flex;align-items:center;gap:5px}
+  .num{font-weight:bold;font-size:14px}
+  .tbl{font-size:10px;font-weight:bold;color:var(--primaryDk);background:var(--tint);border-radius:5px;padding:1px 5px}
+  .time{font-weight:bold;font-size:11px;margin-left:auto}
+  .items{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .note{color:#e65100;font-weight:bold}
+  .chip{color:#fff;border-radius:8px;font-size:7.5px;font-weight:bold;padding:2px 6px;display:inline-block}
+  .tick{font-size:8px;color:var(--ok);font-weight:bold}
+  .btn{flex:none;width:56px;margin:8px 6px 8px 0;color:#fff;border-radius:8px;font-size:11px;font-weight:bold;
+    display:flex;align-items:center;justify-content:center;gap:3px}
+  .btn.sending{background:#b9a5ae;font-size:9px}
+  .spin{width:9px;height:9px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .box{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+  .head{display:flex;align-items:center;padding:4px 8px;gap:8px}
+  .big{font-size:20px;font-weight:bold}
+  .chk{display:flex;align-items:center;gap:7px;font-size:11px;height:24px;padding:0 8px;border-top:1px solid var(--line)}
+  .chk:first-child{border-top:0}
+  .cb{width:15px;height:15px;border-radius:4px;border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:bold}
+  .cb.on{background:var(--ok);border-color:var(--ok)}
+  .done-it{color:var(--sub);text-decoration:line-through}
+  .two{display:flex;gap:5px;margin-top:5px}
+  .wide{flex:2;height:30px;border-radius:8px;color:#fff;font-weight:bold;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .ghost{flex:1;height:30px;border-radius:8px;font-size:10px;font-weight:bold;display:flex;align-items:center;justify-content:center;border:2px solid}
+
+  /* prep list */
+  .prow{display:flex;align-items:center;height:29px;border-top:1px solid var(--line);padding:0 8px;gap:8px}
+  .prow:first-child{border-top:0}
+  .pcount{font-size:17px;font-weight:bold;color:var(--primary);width:26px;text-align:right}
+  .pname{font-size:11px;font-weight:bold;width:58px}
+  .pfrom{font-size:8.5px;color:var(--sub);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pbar{height:6px;border-radius:3px;background:var(--primary)}
+
+  /* menu */
+  .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .mtile{height:98px;border-radius:9px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:4px;position:relative}
+  .mtile .em{font-size:24px}
+  .mtile b{font-size:11px}
+  .tog{font-size:8px;font-weight:bold;border-radius:8px;padding:2px 7px;color:#fff;background:var(--ok)}
+  .mtile.out{background:#f4eef1;border-color:#e0d3da}
+  .mtile.out .em,.mtile.out b{opacity:.35}
+  .mtile.out .tog{background:var(--danger)}
+  .mtile.out::after{content:"SOLD OUT";position:absolute;top:34px;transform:rotate(-14deg);font-size:12px;font-weight:bold;color:var(--danger);
+    border:2px solid var(--danger);border-radius:4px;padding:0 4px;background:#fff8}
+
+  /* settings */
+  .set{display:flex;align-items:center;height:33px;border-top:1px solid var(--line);padding:0 6px;font-size:10px;font-weight:bold}
+  .set:first-child{border-top:0}
+  .set>span{width:78px}
+  .seg{display:flex;background:var(--tint);border-radius:10px;padding:2px;flex:1}
+  .seg div{flex:1;text-align:center;font-size:9px;border-radius:8px;padding:4px 0}
+  .seg .on{background:var(--primary);color:#fff}
+  .bars{display:flex;align-items:flex-end;gap:3px;flex:1;height:18px}
+  .bars div{flex:1;background:var(--primary);border-radius:2px}
+  .bars div.off{background:var(--tint)}
+  .obtn{flex:1;height:26px;border-radius:8px;border:2px solid var(--primary);color:var(--primary);font-size:10px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+
+  /* recent */
+  .rrow{display:flex;align-items:center;height:30px;border-top:1px solid var(--line);padding:0 8px;gap:8px;font-size:10px}
+  .rrow:first-child{border-top:0}
+  .rrow .recall{margin-left:auto;font-size:9px;font-weight:bold;color:var(--primary);border:2px solid var(--primary);border-radius:7px;padding:2px 7px}
+
+  /* robot mode */
+  .robotmode{background:var(--rb);color:var(--rtext)}
+  .face{position:relative;background:var(--rb2);border:3px solid var(--rc);border-radius:22%}
+  .face::before{content:"";position:absolute;left:50%;top:-15%;width:4px;height:13%;background:var(--rc);transform:translateX(-50%)}
+  .face::after{content:"";position:absolute;left:50%;top:-24%;width:10px;height:10px;border-radius:50%;background:var(--rc);transform:translateX(-50%);animation:glow 1.4s infinite}
+  @keyframes glow{50%{opacity:.3}}
+  .eye{position:absolute;top:28%;width:17%;height:28%;background:var(--rc);border-radius:40%;animation:blink 3.2s infinite}
+  .eye.l{left:22%} .eye.r{right:22%}
+  @keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+  .eye.happy{background:none;border:4px solid var(--rc);border-bottom:0;border-radius:50% 50% 0 0;height:16%;top:34%;animation:none}
+  .eye.x{background:none;animation:none}
+  .eye.x::before,.eye.x::after{content:"";position:absolute;left:-10%;right:-10%;top:45%;height:3px;background:#ff6b6b;transform:rotate(45deg)}
+  .eye.x::after{transform:rotate(-45deg)}
+  .mouth{position:absolute;left:32%;right:32%;bottom:14%;height:13%;border:3px solid var(--rc);border-top:0;border-radius:0 0 50% 50%}
+  .mouth.sad{border-top:3px solid #ff6b6b;border-bottom:0;border-radius:50% 50% 0 0}
+  .rlabel{font-size:8px;letter-spacing:.14em;color:var(--rc);font-weight:bold}
+  .ring{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .ring div{width:50px;height:50px;border-radius:50%;background:var(--rb);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:15px}
+  .ring small{font-size:7px;color:var(--rsub);font-weight:normal}
+  .ritem{display:flex;align-items:center;gap:6px;font-size:11px;height:19px}
+  .rck{width:13px;height:13px;border-radius:50%;border:2px solid var(--rsub);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:bold}
+  .rck.on{background:var(--ok);border-color:var(--ok);color:#fff}
+  .tagok{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:bold;border-radius:8px;padding:4px 8px}
+  .rgo{margin-top:6px;height:28px;border-radius:8px;background:var(--rc);color:var(--rb);font-weight:bold;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .abtn{flex:1;height:30px;border-radius:8px;font-size:10px;font-weight:bold;display:flex;align-items:center;justify-content:center;border:2px solid #ff8a8a;color:#ffd0d0}
+  /* customer phone */
+  .phones{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+  .phone{width:200px;height:380px;zoom:calc(var(--z) * .8);border:8px solid #111;border-radius:26px;background:#fff6fa;color:#3a1c2c;
+    overflow:hidden;font-family:Helvetica,Arial,sans-serif;position:relative;box-sizing:content-box}
+  .ph-top{background:#ec407a;color:#fff;padding:22px 12px 10px;font-weight:bold;font-size:13px}
+  .ph-body{padding:12px}
+  .ph-btn{height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;margin-top:8px}
+  .ph-opt{height:44px;border-radius:10px;border:1px solid #f6cede;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;font-weight:bold;margin-top:7px}
+  .ph-opt.on{border:2px solid #e53935;color:#e53935}
+  .sstate{display:flex;gap:4px;margin-top:5px}
+  .sstate div{flex:1;border-radius:7px;font-size:8px;font-weight:bold;text-align:center;padding:5px 0;background:var(--tint);color:var(--sub)}
+  .sstate .on{background:var(--rb);color:var(--rc)}
+  .sstate .alarm{background:var(--danger);color:#fff}
+  .irow{display:flex;justify-content:space-between;font-size:10px;height:22px;align-items:center;border-top:1px solid var(--line);padding:0 8px}
+  .irow:first-child{border-top:0}
+  .irow span{color:var(--sub)}
+
+  .notes{margin-top:40px;max-width:600px;font-size:14px;line-height:1.55}
+  .notes h3{font-size:16px;margin:0 0 6px}
+  .notes ul{padding-left:20px;margin:6px 0 18px}
+</style>
+</head>
+<body>
+<h1>Byte &amp; Bite · kitchen display</h1>
+<p class="intro">Design walkthrough of the touch screen in our kitchen (a 320 × 240 ESP32 display). Each frame shows one screen at real proportions with sample orders. The pink tags are the design goals each screen was built to meet.</p>
+<div class="zoom">
+  <button id="z1" type="button">Real size (1×)</button>
+  <button id="z15" type="button">Bigger (1.5×)</button>
+</div>
+
+<!-- ============================ EVERYDAY ============================ -->
+<h2>Everyday kitchen</h2>
+<div class="list">
+
+<!-- 1. ORDERS -->
+<div class="card"><div class="screen">
+  <div class="rail">
+    <div class="tab on"><span class="badge">2</span><i>≡</i>Orders</div>
+    <div class="tab"><i>∑</i>Prep</div>
+    <div class="tab"><i>◉</i>Robot</div>
+    <div class="tab"><i>▦</i>Menu</div>
+    <div class="tab"><i>⚙</i>Settings</div>
+  </div>
+  <div class="top">Orders <span class="clock">12:41</span><span class="sdot"></span></div>
+  <div class="content">
+    <div class="row late"><div class="strip" style="background:var(--danger)"></div>
+      <div class="rbody"><div class="l1"><span class="num">#9</span><span class="tbl">T1</span><span class="chip" style="background:var(--cook)">PREPARING</span><span class="time" style="color:var(--danger)">06:12</span></div>
+      <div class="items">2× Burger · 1× Fries · 1× Juice</div></div>
+      <div class="btn" style="background:var(--ready)">Ready</div></div>
+    <div class="row"><div class="strip" style="background:var(--aging)"></div>
+      <div class="rbody"><div class="l1"><span class="num">#11</span><span class="tbl">T2</span><span class="chip" style="background:var(--cook)">PREPARING</span><span class="tick">✓1/2</span><span class="time" style="color:var(--aging)">03:40</span></div>
+      <div class="items">1× Pasta · 1× Salad</div></div>
+      <div class="btn sending"><span class="spin"></span>Sending</div></div>
+    <div class="row"><div class="strip" style="background:var(--fresh)"></div>
+      <div class="rbody"><div class="l1"><span class="num">#12</span><span class="tbl">T1</span><span class="chip" style="background:var(--primary)">PLACED</span><span class="time" style="color:var(--fresh)">00:35</span></div>
+      <div class="items">1× Burger · 2× Water · <span class="note">no onions</span></div></div>
+      <div class="btn" style="background:var(--cook)">Start</div></div>
+    <div class="row"><div class="strip" style="background:var(--fresh)"></div>
+      <div class="rbody"><div class="l1"><span class="num">#13</span><span class="tbl">T2</span><span class="chip" style="background:var(--primary)">PLACED</span><span class="time" style="color:var(--fresh)">00:05</span></div>
+      <div class="items">1× Fries</div></div>
+      <div class="btn" style="background:var(--cook)">Start</div></div>
+  </div>
+</div>
+<div class="cap"><b>1. Orders</b> — oldest first. Colour strip and timer age: <span style="color:var(--fresh)">green</span> &lt; 3 min, <span style="color:var(--aging)">orange</span> after, <span style="color:var(--danger)">red pulsing</span> when late. One tap per step: <b>Start</b> → <b>Ready</b>. After a tap the button shows <b>Sending…</b> until the gateway confirms (retries if not). Notes in orange. "✓1/2" = items ticked in details.<br>
+<span class="crit">Kitchen efficiency: ≤ 2 taps</span><span class="crit">State sync ≤ 2 s</span><span class="crit">0 lost orders</span></div></div>
+
+<!-- 2. NEW ORDER ALERT -->
+<div class="card"><div class="screen" style="background:var(--primary);color:#fff">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+    <div style="font-size:11px;letter-spacing:.2em;font-weight:bold;opacity:.9">🔔 NEW ORDER</div>
+    <div style="font-size:46px;font-weight:bold;line-height:1">#14</div>
+    <div style="font-size:18px;font-weight:bold;background:#fff;color:var(--primaryDk);border-radius:10px;padding:2px 14px">Table 2</div>
+    <div style="font-size:12px;margin-top:4px">2× Burger · 1× Juice</div>
+    <div style="font-size:9px;opacity:.8;margin-top:6px">beep · board LED flashes pink · back to your page in 2 s</div>
+  </div>
+</div>
+<div class="cap"><b>2. New-order alert</b> — full-screen flash for 2 s on any page, with a beep and the board's own RGB LED. Then it returns to where the cook was. Tap anywhere to close it early.<br>
+<span class="crit">New order shown ≤ 2 s</span></div></div>
+
+<!-- 3. DETAILS + CHECKLIST -->
+<div class="card"><div class="screen">
+  <div class="rail">
+    <div class="tab on"><i>≡</i>Orders</div>
+    <div class="tab"><i>∑</i>Prep</div>
+    <div class="tab"><i>◉</i>Robot</div>
+    <div class="tab"><i>▦</i>Menu</div>
+    <div class="tab"><i>⚙</i>Settings</div>
+  </div>
+  <div class="top">Order #11 <span class="clock">12:41</span><span class="sdot"></span></div>
+  <div class="content">
+    <div class="box head"><span class="big">#11</span><span class="tbl" style="font-size:12px">Table 2</span>
+      <span class="chip" style="background:var(--cook);margin-left:auto">PREPARING · 03:40</span></div>
+    <div class="box" style="margin-top:4px">
+      <div class="chk"><div class="cb on">✓</div><span class="done-it">1× Pasta</span></div>
+      <div class="chk"><div class="cb"></div><span>1× Salad</span></div>
+      <div class="chk" style="color:var(--sub);font-size:9px">Tick items as they're done (optional) — Ready works anytime</div>
+    </div>
+    <div class="box" style="margin-top:4px;padding:5px 8px;font-size:9px;color:var(--sub);display:flex;justify-content:space-between">
+      <span>Placed 12:37</span><span>Started 12:38</span><span>Ready –</span><span>Delivered –</span>
+    </div>
+    <div class="two">
+      <div class="wide" style="background:var(--ready)">Mark READY</div>
+      <div class="ghost" style="border-color:var(--primary);color:var(--primary)">Undo</div>
+      <div class="ghost" style="border-color:var(--sub);color:var(--sub)">Back</div>
+    </div>
+  </div>
+</div>
+<div class="cap"><b>3. Order details + item checklist</b> — tap items as they're cooked. Optional setting: when every item is ticked, the order goes READY by itself. Ready never needs the checklist.<br>
+<span class="crit">≤ 2 taps</span></div></div>
+
+<!-- 4. PREP LIST -->
+<div class="card"><div class="screen">
+  <div class="rail">
+    <div class="tab"><span class="badge">2</span><i>≡</i>Orders</div>
+    <div class="tab on"><i>∑</i>Prep</div>
+    <div class="tab"><i>◉</i>Robot</div>
+    <div class="tab"><i>▦</i>Menu</div>
+    <div class="tab"><i>⚙</i>Settings</div>
+  </div>
+  <div class="top">Still to make <span style="font-size:9px;font-weight:normal;opacity:.9">10 items · 4 orders</span><span class="clock">12:41</span><span class="sdot"></span></div>
+  <div class="content">
+    <div class="box">
+      <div class="prow"><span class="pcount">3</span><span class="pname">Burger</span><div style="width:60px"><div class="pbar" style="width:100%"></div></div><span class="pfrom">#9 ×2 · #12</span></div>
+      <div class="prow"><span class="pcount">2</span><span class="pname">Fries</span><div style="width:60px"><div class="pbar" style="width:66%"></div></div><span class="pfrom">#9 · #13</span></div>
+      <div class="prow"><span class="pcount">2</span><span class="pname">Water</span><div style="width:60px"><div class="pbar" style="width:66%"></div></div><span class="pfrom">#12 ×2</span></div>
+      <div class="prow"><span class="pcount">1</span><span class="pname">Juice</span><div style="width:60px"><div class="pbar" style="width:33%"></div></div><span class="pfrom">#9</span></div>
+      <div class="prow"><span class="pcount">1</span><span class="pname">Salad</span><div style="width:60px"><div class="pbar" style="width:33%"></div></div><span class="pfrom">#11</span></div>
+      <div class="prow" style="color:var(--sub)"><span class="pcount" style="color:var(--ok)">✓</span><span class="pname done-it">Pasta</span><span class="pfrom">ticked in #11</span></div>
+    </div>
+  </div>
+</div>
+<div class="cap"><b>4. Prep list</b> — everything still to cook, added up across all open orders, so the cook can batch it. Ticked items drop off. Updates by itself.</div></div>
+
+<!-- 5. IDLE -->
+<div class="card"><div class="screen">
+  <div class="rail">
+    <div class="tab on"><i>≡</i>Orders</div>
+    <div class="tab"><i>∑</i>Prep</div>
+    <div class="tab"><i>◉</i>Robot</div>
+    <div class="tab"><i>▦</i>Menu</div>
+    <div class="tab"><i>⚙</i>Settings</div>
+  </div>
+  <div class="top">Orders <span class="clock">12:41</span><span class="sdot"></span></div>
+  <div class="content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+    <div style="font-size:34px">🍳</div>
+    <div style="font-size:38px;font-weight:bold;color:var(--primary);line-height:1">12:41</div>
+    <div style="font-size:12px;font-weight:bold">Waiting for orders…</div>
+    <div style="font-size:9px;color:var(--sub)">All caught up · 8 orders delivered today</div>
+  </div>
+</div>
+<div class="cap"><b>5. Idle</b> — when nothing is open: big clock and a calm message. A small steam animation above the pan is the only thing moving.</div></div>
+</div>
+
+<!-- ============================ ROBOT ============================ -->
+<h2>Robot</h2>
+<div class="list">
+
+<!-- 6. ROBOT TAB -->
+<div class="card"><div class="screen">
+  <div class="rail">
+    <div class="tab"><i>≡</i>Orders</div>
+    <div class="tab"><i>∑</i>Prep</div>
+    <div class="tab on"><i>◉</i>Robot</div>
+    <div class="tab"><i>▦</i>Menu</div>
+    <div class="tab"><i>⚙</i>Settings</div>
+  </div>
+  <div class="top">Robot <span class="clock">12:41</span><span class="sdot"></span></div>
+  <div class="content">
+    <div class="box" style="display:flex;align-items:center;gap:10px;padding:8px">
+      <div class="face" style="width:46px;height:38px;margin-top:6px;border-width:2px"><div class="eye l"></div><div class="eye r"></div><div class="mouth" style="border-width:2px"></div></div>
+      <div><div style="font-size:9px;color:var(--sub)">Now</div><div style="font-size:14px;font-weight:bold">Delivering #7 → T2</div><div style="font-size:9px;color:var(--sub)">2× Juice · left kitchen 00:40 ago</div></div>
+    </div>
+    <div class="sstate"><div class="on">MOVING</div><div>WAITING</div><div>OBSTACLE<br>STOP</div><div>LINK<br>LOST</div></div>
+    <div class="box" style="margin-top:5px">
+      <div class="irow"><span>Next pickup</span><b>#10 · T1 (ready)</b></div>
+      <div class="irow"><span>Robot link</span><b style="color:var(--ok)">Online</b></div>
+      <div class="irow"><span>Free again in</span><b>~25 s</b></div>
+      <div class="irow"><span>Paused by operator</span><b>No</b></div>
+    </div>
+  </div>
+</div>
+<div class="cap"><b>6. Robot tab</b> — what the robot is doing, using the 4 required states (one lights up), and the next order waiting for pickup. Read-only: pause/cancel lives on the operator screen.<br>
+<span class="crit">AWV feedback: 4 states</span><span class="crit">Available ≤ 30 s</span></div></div>
+
+<!-- 7. ROBOT COMING -->
+<div class="card"><div class="screen">
+  <div class="rail">
+    <div class="tab on"><i>≡</i>Orders</div>
+    <div class="tab"><i>∑</i>Prep</div>
+    <div class="tab"><i>◉</i>Robot</div>
+    <div class="tab"><i>▦</i>Menu</div>
+    <div class="tab"><i>⚙</i>Settings</div>
+  </div>
+  <div class="top robot">🤖 Robot coming for #10 · Table 1 <span class="clock">~8 s</span></div>
+  <div class="content">
+    <div class="row"><div class="strip" style="background:var(--aging)"></div>
+      <div class="rbody"><div class="l1"><span class="num">#11</span><span class="tbl">T2</span><span class="chip" style="background:var(--cook)">PREPARING</span><span class="time" style="color:var(--aging)">04:02</span></div>
+      <div class="items">1× Pasta · 1× Salad</div></div>
+      <div class="btn" style="background:var(--ready)">Ready</div></div>
+    <div class="row"><div class="strip" style="background:var(--fresh)"></div>
+      <div class="rbody"><div class="l1"><span class="num">#12</span><span class="tbl">T1</span><span class="chip" style="background:var(--cook)">PREPARING</span><span class="time" style="color:var(--fresh)">00:57</span></div>
+      <div class="items">1× Burger · 2× Water · <span class="note">no onions</span></div></div>
+      <div class="btn" style="background:var(--ready)">Ready</div></div>
+    <div class="box" style="margin-top:6px;padding:8px;font-size:10px;text-align:center;color:var(--sub)">Get order <b style="color:var(--text)">#10</b> ready at the pickup spot — the robot screen opens when it stops.</div>
+  </div>
+</div>
+<div class="cap"><b>7. Robot coming</b> — a few seconds before arrival the top bar turns dark: who it's coming for. The cook keeps working normally.</div></div>
+
+<!-- 8. ROBOT HERE — LOADING -->
+<div class="card"><div class="screen robotmode">
+  <div style="position:absolute;left:10px;top:8px" class="rlabel">● ROBOT IS HERE</div>
+  <div style="position:absolute;left:14px;top:40px;display:flex;flex-direction:column;align-items:center;gap:8px">
+    <div class="face" style="width:86px;height:72px"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
+    <div style="font-size:9px;color:var(--rsub)">"Load me up!"</div>
+    <div class="ring" style="background:conic-gradient(var(--rc) 0 66%, #2a3463 0)"><div>2/3<small>items</small></div></div>
+  </div>
+  <div style="position:absolute;left:120px;top:26px;right:10px">
+    <div style="font-size:9px;color:var(--rsub)">LOAD ORDER</div>
+    <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:34px;font-weight:bold;line-height:1.05">#10</span><span style="font-size:13px;font-weight:bold;background:var(--rc);color:var(--rb);border-radius:7px;padding:1px 8px">TABLE 1</span></div>
+    <div style="margin-top:6px;font-size:8px;color:var(--rsub);letter-spacing:.08em">CHECK THE FOOD</div>
+    <div class="ritem">• 1× Burger</div>
+    <div class="ritem">• 2× Water</div>
+    <div class="tagok" style="background:#4a3a12;color:#ffd166;margin-top:3px">2 of 3 items on the tray…</div>
+    <div class="rgo">All loaded ✓</div>
+  </div>
+</div>
+<div class="cap"><b>8. ⭐ Robot is here — loading</b> — the whole screen switches to dark "robot mode": blinking robot face, big order number and table, and the food list for the <b>cook</b> to check. The load cell counts items by weight (the ring fills, beep per item) — it doesn't know which food, the cook does. If fewer items than expected are detected it says "check tray" and waits. Cook taps <b>All loaded ✓</b> (1 tap).<br>
+<span class="crit">Item detection (MH-02)</span><span class="crit">≤ 2 taps</span><span class="crit">WOW-01 expressions</span></div></div>
+
+<!-- 9. ROBOT LEAVING -->
+<div class="card"><div class="screen robotmode">
+  <div style="position:absolute;left:10px;top:8px" class="rlabel">● ALL SET</div>
+  <div style="position:absolute;left:14px;top:46px">
+    <div class="face" style="width:86px;height:72px"><div class="eye l happy"></div><div class="eye r happy"></div><div class="mouth"></div></div>
+  </div>
+  <div style="position:absolute;left:120px;top:30px;right:10px">
+    <div style="display:flex;gap:6px"><span class="tagok" style="background:#1d4d3a;color:#7CFC9A">✓ 3/3 items</span><span class="tagok" style="background:#1d4d3a;color:#7CFC9A">✓ Cook checked</span></div>
+    <div style="font-size:10px;color:var(--rsub);margin-top:10px">Leaving in</div>
+    <div style="font-size:64px;font-weight:bold;line-height:1;color:var(--rc)">3</div>
+    <div style="font-size:16px;font-weight:bold;margin-top:4px">🤖 → Table 1</div>
+  </div>
+  <div style="position:absolute;left:10px;right:10px;bottom:12px;height:6px;border-radius:3px;background:#2a3463"><div style="width:35%;height:100%;border-radius:3px;background:var(--rc)"></div></div>
+</div>
+<div class="cap"><b>9. Leaving</b> — happy face, both checks green, countdown 3-2-1 with beeps, then the robot slides off to the right and the screen returns to Orders. Order #10 now shows as delivering on the Robot tab.</div></div>
+
+<!-- 10. CUSTOMER PHONE -->
+<div class="card"><div class="phones">
+  <div class="phone">
+    <div class="ph-top">🍽 Table 1</div>
+    <div class="ph-body">
+      <div style="text-align:center;font-size:40px;margin-top:6px">🤖</div>
+      <div style="text-align:center;font-weight:bold;font-size:15px">Your order has arrived!</div>
+      <div style="text-align:center;font-size:11px;color:#966e82;margin-bottom:10px">Order #10</div>
+      <div style="background:#fff;border:1px solid #f6cede;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.7">1× Burger<br>2× Water</div>
+      <div style="font-size:10px;color:#966e82;margin-top:8px;text-align:center">Take your food from the robot, then confirm.</div>
+      <div class="ph-btn" style="background:#43a047;color:#fff">✓ Received</div>
+      <div class="ph-btn" style="border:2px solid #e53935;color:#e53935">⚠ Something's wrong</div>
+    </div>
+  </div>
+  <div class="phone">
+    <div class="ph-top">🍽 Table 1</div>
+    <div class="ph-body">
+      <div style="font-weight:bold;font-size:15px;margin:6px 0 2px">What's wrong?</div>
+      <div style="font-size:10px;color:#966e82">Order #10 · tap one</div>
+      <div class="ph-opt on">🤖 The robot isn't at my table</div>
+      <div class="ph-opt">🍽 Something is missing</div>
+      <div class="ph-opt">❌ This isn't what I ordered</div>
+      <div class="ph-btn" style="background:#e53935;color:#fff;margin-top:14px">Send to kitchen</div>
+      <div class="ph-btn" style="color:#966e82">Back</div>
+    </div>
+  </div>
+</div>
+<div class="cap"><b>10. Customer phone at delivery</b> — when the robot reports it has stopped at Table 1, only Table 1's phone gets this page (table lock). <b>Received</b> + food lifted off the tray = DELIVERED. If the robot went to the wrong table, Table 1's customer sees no robot and taps <b>Something's wrong → The robot isn't at my table</b>.<br>
+<span class="crit">Receipt confirmation ≤ 2 taps</span><span class="crit">DELIVERED = removal + confirm</span></div></div>
+
+<!-- 10b. KITCHEN ALERT: WRONG TABLE -->
+<div class="card"><div class="screen robotmode" style="background:#3a1018">
+  <div style="position:absolute;left:10px;top:8px;color:#ff8a8a" class="rlabel">● CUSTOMER REPORT</div>
+  <div style="position:absolute;left:14px;top:38px">
+    <div class="face" style="width:86px;height:72px;border-color:#ff6b6b"><div class="eye l x"></div><div class="eye r x"></div><div class="mouth sad"></div></div>
+  </div>
+  <div style="position:absolute;left:120px;top:26px;right:10px">
+    <div style="font-size:18px;font-weight:bold;color:#ff8a8a">WRONG TABLE</div>
+    <div style="font-size:10px;margin-top:4px">Table 1 says the robot never arrived.</div>
+    <div style="font-size:10px;margin-top:6px">Order <b>#10</b> · 1× Burger · 2× Water</div>
+    <div style="font-size:9.5px;margin-top:6px;background:#1d4d3a;color:#7CFC9A;border-radius:7px;padding:4px 7px">✓ Food still on the tray (weight unchanged)</div>
+    <div style="font-size:9.5px;margin-top:5px;color:#ffd0d0">Robot has stopped and is waiting.</div>
+  </div>
+  <div style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px">
+    <div class="abtn" style="background:var(--rc);border-color:var(--rc);color:var(--rb);flex:1.3">Send to Table 1</div>
+    <div class="abtn">Bring back</div>
+    <div class="abtn">Remake</div>
+  </div>
+</div>
+<div class="cap"><b>11. Kitchen alert — wrong table</b> — appears on any page the moment the customer reports it, and stays until the cook picks an action. The robot stops as soon as the report arrives, so nobody else takes the food. <b>Send to Table 1</b> retries the trip; <b>Bring back</b> returns it to the kitchen; <b>Remake</b> puts #10 at the top of Orders (use it if the weight shows food was taken). "Something is missing" and "Not what I ordered" show the same alert with that reason.<br>
+<span class="crit">Order-to-table accuracy</span><span class="crit">Lifecycle state sync ≤ 2 s</span></div></div>
+
+<!-- 11. LINK LOST -->
+<div class="card"><div class="screen">
+  <div class="rail">
+    <div class="tab"><i>≡</i>Orders</div>
+    <div class="tab"><i>∑</i>Prep</div>
+    <div class="tab on"><span class="badge">!</span><i>◉</i>Robot</div>
+    <div class="tab"><i>▦</i>Menu</div>
+    <div class="tab"><i>⚙</i>Settings</div>
+  </div>
+  <div class="top" style="background:var(--danger)">Robot <span class="clock">12:44</span><span class="sdot bad"></span></div>
+  <div class="content">
+    <div class="box" style="display:flex;align-items:center;gap:10px;padding:8px;border-color:var(--danger)">
+      <div class="face" style="width:46px;height:38px;margin-top:6px;border-width:2px;border-color:#ff6b6b"><div class="eye l x"></div><div class="eye r x"></div><div class="mouth sad" style="border-width:2px"></div></div>
+      <div><div style="font-size:14px;font-weight:bold;color:var(--danger)">Robot link lost</div><div style="font-size:9px;color:var(--sub)">No signal &gt; 2 s — robot stopped safely</div><div style="font-size:9px;color:var(--sub)">Carrying #7 for T2 · waiting to reconnect…</div></div>
+    </div>
+    <div class="sstate"><div>MOVING</div><div>WAITING</div><div>OBSTACLE<br>STOP</div><div class="alarm">LINK<br>LOST</div></div>
+    <div class="box" style="margin-top:5px;padding:7px 8px;font-size:9.5px;line-height:1.4">Kitchen orders still work. When the robot reconnects, everything syncs back automatically — no orders are lost.</div>
+  </div>
+</div>
+<div class="cap"><b>12. Robot link lost</b> — top bar turns red, the Robot tab gets a "!" badge on every page.<br>
+<span class="crit">Comm. failure handling (TP-03)</span><span class="crit">Data integrity under fault</span></div></div>
+</div>
+
+<!-- ============================ MENU & SETTINGS ============================ -->
+<h2>Menu &amp; settings</h2>
+<div class="list">
+
+<!-- 12. MENU -->
+<div class="card"><div class="screen">
+  <div class="rail">
+    <div class="tab"><i>≡</i>Orders</div>
+    <div class="tab"><i>∑</i>Prep</div>
+    <div class="tab"><i>◉</i>Robot</div>
+    <div class="tab on"><i>▦</i>Menu</div>
+    <div class="tab"><i>⚙</i>Settings</div>
+  </div>
+  <div class="top">Menu <span style="font-size:9px;font-weight:normal;opacity:.9">tap to mark sold out</span><span class="clock">12:41</span><span class="sdot"></span></div>
+  <div class="content">
+    <div class="mgrid">
+      <div class="mtile"><span class="em">🍔</span><b>Burger</b><span class="tog">Available</span></div>
+      <div class="mtile"><span class="em">🍟</span><b>Fries</b><span class="tog">Available</span></div>
+      <div class="mtile out"><span class="em">🍝</span><b>Pasta</b><span class="tog">Sold out</span></div>
+      <div class="mtile"><span class="em">🥗</span><b>Salad</b><span class="tog">Available</span></div>
+      <div class="mtile"><span class="em">🧃</span><b>Juice</b><span class="tog">Available</span></div>
+      <div class="mtile"><span class="em">💧</span><b>Water</b><span class="tog">Available</span></div>
+    </div>
+  </div>
+</div>
+<div class="cap"><b>13. Menu / sold out</b> — one tap marks an item sold out; it disappears from the customers' phone menu straight away. The menu list comes from the gateway, not from the screen's code.<br>
+<span class="crit">Flexible layout: no reflashing</span></div></div>
+
+<!-- 13. SETTINGS -->
+<div class="card"><div class="screen">
+  <div class="rail">
+    <div class="tab"><i>≡</i>Orders</div>
+    <div class="tab"><i>∑</i>Prep</div>
+    <div class="tab"><i>◉</i>Robot</div>
+    <div class="tab"><i>▦</i>Menu</div>
+    <div class="tab on"><i>⚙</i>Settings</div>
+  </div>
+  <div class="top">Settings <span class="clock">12:41</span><span class="sdot"></span></div>
+  <div class="content">
+    <div class="box">
+      <div class="set"><span>Theme</span><div class="seg"><div class="on">Light</div><div>Dark</div></div></div>
+      <div class="set"><span>Brightness</span><div class="bars"><div style="height:30%"></div><div style="height:45%"></div><div style="height:60%"></div><div style="height:80%"></div><div class="off" style="height:100%"></div></div></div>
+      <div class="set"><span>Late alert</span><div class="seg"><div>3m</div><div class="on">5m</div><div>8m</div><div>10m</div></div></div>
+      <div class="set"><span>Sound</span><div class="seg"><div>Off</div><div class="on">Beep</div></div></div>
+      <div class="set"><span>Auto-Ready</span><div class="seg"><div class="on">Off</div><div>All ticked</div></div></div>
+      <div class="set" style="gap:5px"><div class="obtn">Recent orders</div><div class="obtn">Calibrate touch</div></div>
+    </div>
+  </div>
+</div>
+<div class="cap"><b>14. Settings</b> — theme, brightness, late-alert time, sound, Auto-Ready (checklist), Recent orders and touch calibration.</div></div>
+
+<!-- 14. RECENT -->
+<div class="card"><div class="screen">
+  <div class="rail">
+    <div class="tab"><i>≡</i>Orders</div>
+    <div class="tab"><i>∑</i>Prep</div>
+    <div class="tab"><i>◉</i>Robot</div>
+    <div class="tab"><i>▦</i>Menu</div>
+    <div class="tab on"><i>⚙</i>Settings</div>
+  </div>
+  <div class="top">Recent orders <span class="clock">12:41</span><span class="sdot"></span></div>
+  <div class="content">
+    <div class="box">
+      <div class="rrow"><b>#10</b><span class="tbl">T1</span><span class="chip" style="background:var(--ready)">READY</span><span style="color:var(--sub)">1 min ago</span><span class="recall">Recall</span></div>
+      <div class="rrow"><b>#7</b><span class="tbl">T2</span><span class="chip" style="background:#5c6bc0">DELIVERING</span><span style="color:var(--sub)">3 min ago</span></div>
+      <div class="rrow"><b>#6</b><span class="tbl">T2</span><span class="chip" style="background:var(--ok)">DELIVERED</span><span style="color:var(--sub)">9 min ago</span></div>
+      <div class="rrow"><b>#5</b><span class="tbl">T1</span><span class="chip" style="background:var(--ok)">DELIVERED</span><span style="color:var(--sub)">14 min ago</span></div>
+      <div class="rrow"><b>#4</b><span class="tbl">T1</span><span class="chip" style="background:var(--ok)">DELIVERED</span><span style="color:var(--sub)">20 min ago</span></div>
+      <div class="rrow"><b>#3</b><span class="tbl">T2</span><span class="chip" style="background:var(--ok)">DELIVERED</span><span style="color:var(--sub)">26 min ago</span></div>
+    </div>
+  </div>
+</div>
+<div class="cap"><b>15. Recent</b> — last orders out of the kitchen. <b>Recall</b> only appears while the robot hasn't picked the order up yet, so a wrong "Ready" can be taken back.</div></div>
+</div>
+
+<div class="notes">
+  <h3>Keeping the board cool and the touch fast</h3>
+  <ul>
+    <li><b>No extra heat:</b> CPU at its normal 240 MHz, no overclocking. Backlight on plain ON at full brightness (no flicker); the whole board draws about 115 mA, like the factory demo.</li>
+    <li><b>Touch first:</b> the touch chip is read in its own background task every ~10 ms. Drawing or Wi-Fi can never block it; every tap goes into a queue and is handled in order.</li>
+    <li><b>Small redraws:</b> a tap repaints only the row or button that changed. Animations (robot eyes, ring, steam, late pulse) are small areas at ~10 frames per second, and only one runs at a time.</li>
+    <li><b>Wi-Fi in the background:</b> MQTT runs in its own task, so a reconnect never freezes the screen.</li>
+    <li><b>Long runs:</b> fixed memory (no growing text strings), and a watchdog: if anything ever freezes, the board restarts in seconds and pulls all open orders back from the gateway.</li>
+  </ul>
+</div>
+
+<script>
+  (function(){
+    var root = document.documentElement, b1 = document.getElementById('z1'), b15 = document.getElementById('z15');
+    function setZ(z){ root.style.setProperty('--z', z); b1.classList.toggle('on', z === 1); b15.classList.toggle('on', z === 1.5); }
+    b1.onclick = function(){ setZ(1); };
+    b15.onclick = function(){ setZ(1.5); };
+    setZ(window.innerWidth >= 560 ? 1.5 : 1);
+  })();
+</script>
+</body>
+</html>

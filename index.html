@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Byte &amp; Bite</title>
+<style>
+:root{--bg:#fbf6f1;--card:#fff;--ink:#2b1d1a;--soft:#6b5b55;--line:#eadfd6;--accent:#ec407a}
+@media (prefers-color-scheme: dark){:root{--bg:#17120f;--card:#221b17;--ink:#f3ebe5;--soft:#b8a89f;--line:#3a2f29}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:40px 16px}
+h1{font-size:clamp(30px,6vw,44px);margin:0 0 6px}p{color:var(--soft);margin:0 0 6px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:28px}
+a.c{display:block;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:18px 20px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--accent)}a.c b{font-size:19px;display:block}a.c span{color:var(--soft);font-size:14px}
+small{display:block;margin-top:32px;color:var(--soft)}
+</style></head><body><div class="w">
+<h1>Byte &amp; Bite</h1>
+<p>An IoT smart restaurant: table ordering, a kitchen touchscreen, an operator dashboard and an Autonomous Waiter Vehicle (AWV), all connected through one ESP32 gateway on its own local network.</p>
+<p>Hala Arafat · Halimeh Daas · Fatema Sarwa · University of Sharjah · supervised by Dr. Bassel Soudan</p>
+<div class="g">
+<a class="c" href="presentation.html"><b>🎬 Project presentation</b><span>The whole system, layer by layer, from tap to table</span></a>
+<a class="c" href="build.html"><b>🛠️ Building the AWV</b><span>Top and bottom deck layout, before and after, soldering</span></a>
+<a class="c" href="wiring.html"><b>🔌 Final wiring</b><span>AWV, gateway and kitchen display, complete and part by part</span></a>
+<a class="c" href="table.html"><b>🍽️ Table ordering page</b><span>What the customer sees after scanning the QR code</span></a>
+<a class="c" href="kitchen.html"><b>👩‍🍳 Kitchen display</b><span>The touchscreen in the kitchen, screen by screen</span></a>
+<a class="c" href="operator.html"><b>📊 Operator dashboard</b><span>Orders, AWV status and logs</span></a>
+<a class="c" href="code.html"><b>💻 Final code</b><span>AWV, gateway, kitchen display and the shared security file</span></a>
+</div>
+<small>Interface pages are previews with sample data, not connected to the live system.</small>
+</div></body></html>
